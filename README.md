@@ -43,21 +43,17 @@ npx playwright show-report
 
 ---
 
-## Testdino Integration
+## TestDino Integration
 
-[Testdino](https://testdino.com/) enables cloud-based Playwright reporting.
+This project sends results to [TestDino](https://testdino.com/) with the `@testdino/playwright` reporter, which is set up in `playwright.config.js`.
 
 ### Local Execution
 
-After your tests complete and the report is generated in `playwright-report`, upload it to Testdino:
+Set your TestDino API key, then run the tests. Results stream to TestDino while they run:
 
-
-
-Replace the token above with your own Testdino API key.
-
-See all available commands:
 ```sh
-npx tdpw --help
+export TESTDINO_TOKEN="your-token"
+npx playwright test
 ```
 
 ---
@@ -66,11 +62,16 @@ npx tdpw --help
 
 ### GitHub Actions
 
-Add the following step to your workflow after tests and report generation:
+Save your API key as a repository secret named `TESTDINO_TOKEN`. In `.github/workflows/test.yml`, each shard saves a blob report, and the merge job sends all of them to TestDino as one test run:
 
+```yaml
+- name: Merge reports and send them to TestDino
+  env:
+    TESTDINO_TOKEN: ${{ secrets.TESTDINO_TOKEN }}
+  run: npx playwright merge-reports --config=playwright.config.js ./all-blob-reports
+```
 
-
-Ensure your API key is correctly placed in the command.
+To learn more, see [Send a finished report](https://docs.testdino.com/cli/testdino-playwright-nodejs#send-a-finished-report).
 
 ---
 
